@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <meta name="theme-color" content="#10b981">
+  <meta name="description" content="Aplikasi Keuangan Pertanian Digital — Jurnal Umum, Laba Rugi, Neraca, dan Laporan Keuangan berbasis PWA offline-ready">
+  <meta name="keywords" content="keuangan pertanian, jurnal umum, laba rugi, neraca, akuntansi pertanian, PWA">
+  <meta name="author" content="AgroFinance">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="AgroFinance — Keuangan Pertanian Digital">
+  <meta property="og:description" content="Kelola keuangan usaha pertanian Anda dengan mudah: Jurnal Umum, Laba Rugi, dan Laporan Keuangan">
+  <meta property="og:type" content="website">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AgroFinance">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <title>AgroFinance — Keuangan Pertanian Digital</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- jsPDF Library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" defer></script>
+
+  <style>
+    /* Loading Splash */
+    #splash {
+      position: fixed;
+      inset: 0;
+      background: #0a160a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s ease;
+    }
+    #splash.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-logo {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      margin-bottom: 1.5rem;
+      animation: splash-bounce 1s ease infinite alternate;
+      box-shadow: 0 0 40px rgba(16,185,129,0.4);
+    }
+    @keyframes splash-bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+    .splash-title {
+      font-family: 'Inter', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #34d399, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .splash-sub {
+      font-family: 'Inter', sans-serif;
+      color: #6b7280;
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+    .splash-progress {
+      width: 200px;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      margin-top: 2rem;
+      overflow: hidden;
+    }
+    .splash-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      border-radius: 3px;
+      animation: progress-fill 1.2s ease forwards;
+    }
+    @keyframes progress-fill {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash Screen -->
+  <div id="splash">
+    <div class="splash-logo">🌾</div>
+    <div class="splash-title">AgroFinance</div>
+    <div class="splash-sub">Sistem Keuangan Pertanian Digital</div>
+    <div class="splash-progress">
+      <div class="splash-progress-fill"></div>
+    </div>
+  </div>
+
+  <!-- App Root -->
+  <div id="app"></div>
+
+  <!-- Scripts — Order matters! -->
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/accounts.js"></script>
+  <script src="js/journal.js"></script>
+  <script src="js/ledger.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    // Remove splash after load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = document.getElementById('splash');
+        if (splash) {
+          splash.classList.add('fade-out');
+          setTimeout(() => splash.remove(), 500);
+        }
+        // Start clock
+        if (typeof App !== 'undefined' && App.init) {
+          // Already initialized by DOMContentLoaded
+        }
+      }, 1200);
+    });
+
+    // Prevent zoom on input focus (iOS)
+    document.addEventListener('touchstart', function(){}, {passive: true});
+
+    // Handle offline/online status
+    window.addEventListener('online', () => {
+      if (typeof App !== 'undefined') App.toast('success', '🌐 Koneksi internet kembali aktif');
+    });
+    window.addEventListener('offline', () => {
+      if (typeof App !== 'undefined') App.toast('warning', '📴 Anda sedang offline — data tetap tersimpan lokal');
+    });
+  </script>
+</body>
+</html>
